@@ -8,11 +8,13 @@ use crate::{
         color_hex::ColorHex,
         color_rgb::ColorRgb,
         datetime::Datetime,
+        exponential::Exponential,
         gaussian_float::GaussianFloat,
         gaussian_int::GaussianInt,
         object_gen::ObjectGen,
         optional_value::OptionalValue,
         pattern::Pattern,
+        poisson_int::PoissonInt,
         range_float::RangeFloat,
         range_int::RangeInt,
         sequential::Sequential,
@@ -97,6 +99,14 @@ impl Field {
     /// Panics if `sigma <= 0.0`.
     pub fn gaussian_float(mu: f64, sigma: f64, decimals: Option<u32>) -> GaussianFloat {
         GaussianFloat::new(mu, sigma, decimals)
+    }
+
+    pub fn exponential(lambda: f64, decimals: Option<u32>) -> Exponential {
+        Exponential::new(lambda, decimals)
+    }
+
+    pub fn poisson_int(lambda: f64) -> PoissonInt {
+        PoissonInt::new(lambda)
     }
 
     /// Creates a customizable template-based string generator.

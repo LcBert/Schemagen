@@ -14,6 +14,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let gaussian_float = Field::gaussian_float(5.0, 2.0, Some(2));
 
+    let exponential = Field::exponential(10.0, Some(2));
+
+    let poisson_int = Field::poisson_int(100.0);
+
     let pattern = Field::pattern("PRD-####-????")
         .add_entry('#', vec!['1'..='9'])
         .add_entry('?', vec!['a'..='z', 'A'..='Z']);
@@ -64,6 +68,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .add_field("float", range_float)
         .add_field("gaussian_int", gaussian_int)
         .add_field("gaussian_float", gaussian_float)
+        .add_field("exponential", exponential)
+        .add_field("poisson_int", poisson_int)
         .add_field("pattern", pattern)
         .add_field("choice", choice)
         .add_field("check", check)
