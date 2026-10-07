@@ -42,7 +42,7 @@ impl<'a> Iterator for SchemaIter<'a> {
         let mut row = IndexMap::with_capacity(self.fields.len());
         for (name, generator) in self.fields.iter_mut() {
             let val = generator.next_value(&mut self.rng);
-            row.insert(name.clone(), val);
+            row.insert(name.to_string(), val);
         }
 
         Some(row)

@@ -9,6 +9,7 @@ pub struct GaussianInt {
 
 impl GaussianInt {
     pub fn new(mu: f64, sigma: f64) -> Self {
+        assert!(sigma > 0.0, "sigma must be > 0.0");
         Self { mu, sigma }
     }
 }

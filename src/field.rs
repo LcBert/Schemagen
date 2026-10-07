@@ -71,12 +71,30 @@ impl Field {
         RangeFloat::new(min, max, decimals)
     }
 
+    /// Creates a generator that produces Gaussian Distribution random int values.
     ///
+    /// # Arguments
+    ///
+    /// * `mu` - The mathematical average of all values in the distribution.
+    /// * `sigma` - he measure of how spread out or dispersed the data points are around the mean.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `sigma <= 0.0`.
     pub fn gaussian_int(mu: f64, sigma: f64) -> GaussianInt {
         GaussianInt::new(mu, sigma)
     }
 
+    /// Creates a generator that produces Gaussian Distribution random float values.
     ///
+    /// # Arguments
+    ///
+    /// * `mu` - The mathematical average of all values in the distribution.
+    /// * `sigma` - he measure of how spread out or dispersed the data points are around the mean.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `sigma <= 0.0`.
     pub fn gaussian_float(mu: f64, sigma: f64, decimals: Option<u32>) -> GaussianFloat {
         GaussianFloat::new(mu, sigma, decimals)
     }

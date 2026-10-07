@@ -24,7 +24,7 @@ pub enum Value {
     /// Uuid value.
     Uuid(Uuid),
     // ColorRBG value.
-    ColorRGB(u16, u16, u16),
+    ColorRGB(u8, u8, u8),
     /// Array value containing multiple sub-values.
     Array(Vec<Value>),
     /// Object value with named fields.
@@ -47,7 +47,7 @@ impl Value {
                 }
             }
             Value::Uuid(v) => format!("'{v}'"),
-            Value::ColorRGB(r, g, b) => format!("RBG({r},{g},{b})"),
+            Value::ColorRGB(r, g, b) => format!("RGB({r},{g},{b})"),
             Value::Array(v) => {
                 let items: Vec<String> = v.iter().map(|val| val.to_sql()).collect();
                 format!("ARRAY[{}]", items.join(", "))
@@ -72,10 +72,8 @@ impl std::fmt::Display for Value {
             Value::Uuid(v) => write!(f, "{v}"),
             Value::ColorRGB(r, g, b) => write!(f, "rgb({r},{g},{b})"),
             Value::Array(v) => {
-                for val in v.iter() {
-                    write!(f, "{val}")?;
-                }
-                write!(f, "")
+                let items: Vec<String> = v.iter().map(|val| val.to_string()).collect();
+                write!(f, "[{}]", items.join(", "))
             }
             Value::Object(map) => {
                 let json = serde_json::to_string(map).unwrap_or_default();

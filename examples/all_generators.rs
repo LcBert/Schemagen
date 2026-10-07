@@ -36,7 +36,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let time = Field::time("00:00:00", "23:59:59");
 
-    let optional_int = Field::optional_value(Field::range_int(1, 100), 0.5);
+    let optional = Field::optional_value(Field::range_int(1, 100), 0.5);
 
     let color_rgb = Field::color_rgb();
 
@@ -72,7 +72,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .add_field("datetime", datetime)
         .add_field("date", date)
         .add_field("time", time)
-        .add_field("optional_int", optional_int)
+        .add_field("optional", optional)
         .add_field("color_rgb", color_rgb)
         .add_field("color_hex", color_hex)
         .add_field("array", array)
