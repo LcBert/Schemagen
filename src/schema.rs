@@ -11,6 +11,13 @@ use rand::{Rng, SeedableRng, rngs::StdRng};
 
 use crate::value::{Generator, Value};
 
+type ComputedFn = Box<dyn FnMut(&IndexMap<String, Value>) -> Value>;
+
+enum FieldSlot {
+    Standard(Box<dyn Generator>),
+    Computed(ComputedFn),
+}
+
 /// Streaming iterator yielding generated rows as [`IndexMap<String, Value>`].
 ///
 /// This iterator is returned by [`Schema::iter`] and produces an infinite sequence
@@ -31,7 +38,7 @@ use crate::value::{Generator, Value};
 /// }
 /// ```
 pub struct SchemaIter<'a> {
-    fields: &'a mut [(String, Box<dyn Generator>)],
+    fields: &'a mut [(String, FieldSlot)],
     rng: Box<dyn Rng>,
 }
 
@@ -40,8 +47,11 @@ impl<'a> Iterator for SchemaIter<'a> {
 
     fn next(&mut self) -> Option<Self::Item> {
         let mut row = IndexMap::with_capacity(self.fields.len());
-        for (name, generator) in self.fields.iter_mut() {
-            let val = generator.next_value(&mut self.rng);
+        for (name, slot) in self.fields.iter_mut() {
+            let val = match slot {
+                FieldSlot::Standard(generator) => generator.next_value(&mut self.rng),
+                FieldSlot::Computed(func) => func(&row),
+            };
             row.insert(name.to_string(), val);
         }
 
@@ -79,7 +89,7 @@ impl<'a> Iterator for SchemaIter<'a> {
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub struct Schema {
-    fields: Vec<(String, Box<dyn Generator>)>,
+    fields: Vec<(String, FieldSlot)>,
     seed: Option<u64>,
 }
 
@@ -143,7 +153,17 @@ impl Schema {
         name: impl Into<String>,
         generator: G,
     ) -> Self {
-        self.fields.push((name.into(), Box::new(generator)));
+        self.fields
+            .push((name.into(), FieldSlot::Standard(Box::new(generator))));
+        self
+    }
+
+    pub fn add_computed<F>(mut self, name: impl Into<String>, func: F) -> Self
+    where
+        F: FnMut(&IndexMap<String, Value>) -> Value + 'static,
+    {
+        self.fields
+            .push((name.into(), FieldSlot::Computed(Box::new(func))));
         self
     }
 
@@ -187,8 +207,11 @@ impl Schema {
     ) {
         for _ in 0..count {
             let mut row = IndexMap::new();
-            for (name, generator) in self.fields.iter_mut() {
-                let val = generator.next_value(rng);
+            for (name, slot) in self.fields.iter_mut() {
+                let val = match slot {
+                    FieldSlot::Standard(generator) => generator.next_value(rng),
+                    FieldSlot::Computed(func) => func(&row),
+                };
                 row.insert(name.clone(), val);
             }
             rows.push(row);
